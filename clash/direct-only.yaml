@@ -1,0 +1,53 @@
+# Clash Verge Rev 独立直连配置模板（不依赖机场，仅 Claude 走静态 IP，其余直连）
+mixed-port: 7897
+mode: rule
+ipv6: false
+
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  nameserver-policy:
+    "+.claude.ai": https://dns.cloudflare.com/dns-query
+    "+.claude.com": https://dns.cloudflare.com/dns-query
+    "+.anthropic.com": https://dns.cloudflare.com/dns-query
+    "+.claudeusercontent.com": https://dns.cloudflare.com/dns-query
+    "+.challenges.cloudflare.com": https://dns.cloudflare.com/dns-query
+
+proxies:
+  - name: 美国静态ISP
+    type: socks5 # 若为 HTTP 代理则改为 http
+    server: YOUR_STATIC_IP
+    port: 50101
+    username: YOUR_USERNAME
+    password: YOUR_PASSWORD
+    udp: false
+
+proxy-groups:
+  - name: Claude专属出口
+    type: select
+    proxies:
+      - 美国静态ISP
+
+rules:
+  - DOMAIN-KEYWORD,stun,REJECT
+  - AND,((NETWORK,udp),(DST-PORT,3478)),REJECT
+  - AND,((NETWORK,udp),(DST-PORT,19302)),REJECT
+  - AND,((NETWORK,udp),(DST-PORT,443)),REJECT
+  - DOMAIN-SUFFIX,claude.ai,Claude专属出口
+  - DOMAIN-SUFFIX,claude.com,Claude专属出口
+  - DOMAIN-SUFFIX,anthropic.com,Claude专属出口
+  - DOMAIN-SUFFIX,claudeusercontent.com,Claude专属出口
+  - DOMAIN-SUFFIX,statsigapi.net,Claude专属出口
+  - DOMAIN-SUFFIX,statsig.com,Claude专属出口
+  - DOMAIN-SUFFIX,featuregates.org,Claude专属出口
+  - DOMAIN,challenges.cloudflare.com,Claude专属出口
+  - IP-CIDR,160.79.104.0/21,Claude专属出口,no-resolve
+  - MATCH,DIRECT
