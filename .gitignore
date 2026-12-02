@@ -1,0 +1,6 @@
+# Never commit local configs or credentials
+*.local.js
+*.local.yaml
+*.bak
+.DS_Store
+Thumbs.db
